@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; connect-src 'none'">
+  <meta name="description" content="用会员试用页演示如何上传设计稿、配置视觉模型、核对问题、生成并下载两版改稿。">
+  <title>一分钟上手 · Ink Design Skills</title>
+  <link rel="icon" href="../assets/mark.svg">
+  <link rel="stylesheet" href="tour.css">
+  <script defer src="tour.js"></script>
+</head>
+<body>
+  <header>
+    <a class="brand" href="../"><img src="../assets/mark.svg" alt="">Ink Design Skills</a>
+    <nav aria-label="相关页面"><a class="repo" href="https://github.com/ink110/ink-design-skills#readme">GitHub</a><a class="go" href="../#new">开始评审 <span aria-hidden="true">↗</span></a></nav>
+  </header>
+  <main>
+    <div class="intro"><h1>一分钟上手</h1><p>用一张会员试用页，演示如何找出问题、生成两版改稿。</p></div>
+    <div class="stage">
+      <div class="screen">
+        <video id="tour" width="1920" height="1080" controls playsinline preload="metadata" poster="preview.webp" aria-label="会员试用页的 AI 设计评审，带中文字幕" aria-describedby="note">
+          <source src="ink-tour.mp4" type="video/mp4">
+          <a href="ink-tour.mp4">打开 MP4 视频</a>
+        </video>
+        <button id="start" aria-label="播放一分钟演示" hidden>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M5 4Q5 2 7 3L21 11Q22.6 12 21 13L7 21Q5 22 5 20Z"/></svg>
+          <span>播放演示</span><time datetime="PT1M">01:00</time>
+        </button>
+      </div>
+      <aside aria-labelledby="chapters" hidden>
+        <h2 id="chapters">跳到这一步</h2>
+        <ol>
+          <li><button data-time="0"><time datetime="PT0S">00:00</time>看原稿</button></li>
+          <li><button data-time="9.5"><time datetime="PT9S">00:09</time>上传设计稿</button></li>
+          <li><button data-time="19.8"><time datetime="PT20S">00:20</time>设置模型与密钥</button></li>
+          <li><button data-time="28.95"><time datetime="PT29S">00:29</time>核对问题标注</button></li>
+          <li><button data-time="39.55"><time datetime="PT40S">00:40</time>生成两版改稿</button></li>
+          <li><button data-time="46.25"><time datetime="PT46S">00:46</time>对比与下载</button></li>
+        </ol>
+      </aside>
+    </div>
+    <div class="info">
+      <p id="note">示例项目使用模拟数据和已生成的评审、改稿结果，省略了模型等待时间。</p>
+      <a href="ink-tour.mp4" download="Ink-Design-Skills.mp4">下载视频 ↓</a>
+    </div>
+    <p role="status" id="status"></p>
+    <details class="script">
+      <summary>查看完整讲稿</summary>
+      <ul>
+        <li><time datetime="PT0S">00:00</time><span>免费试用七天。那第八天，用户知道要扣多少钱吗？</span></li>
+        <li><time datetime="PT6S">00:06</time><span>我们一起来评审这张会员页。</span></li>
+        <li><time datetime="PT10S">00:10</time><span>打开网页版，选择开始评审，上传脱敏后的设计稿。</span></li>
+        <li><time datetime="PT15S">00:15</time><span>再写下你想检查的问题。比如，首次扣款说清楚了吗？</span></li>
+        <li><time datetime="PT20S">00:20</time><span>这里选能看图的模型，比如千问。填入自己的接口密钥。</span></li>
+        <li><time datetime="PT26S">00:26</time><span>核对服务商，点击开始评审。</span></li>
+        <li><time datetime="PT29S">00:29</time><span>看第一条标注。按钮只写了免费试用七天。</span></li>
+        <li><time datetime="PT34S">00:34</time><span>报告建议，把首次扣款的日期和金额放到按钮旁边。</span></li>
+        <li><time datetime="PT40S">00:40</time><span>点优化方案，写下要保留的风格，再生成两版高保真稿。</span></li>
+        <li><time datetime="PT46S">00:46</time><span>第一版保留原来的布局，把费用写在按钮上方。</span></li>
+        <li><time datetime="PT52S">00:52</time><span>第二版把扣款信息移到页面顶部。</span></li>
+        <li><time datetime="PT56S">00:56</time><span>核对数字，选中想要的版本，点击下载。</span></li>
+      </ul>
+    </details>
+    <footer>
+      <div><h2>想亲手试试？</h2><p>内置示例无需密钥。评审自己的设计稿时，请先脱敏并准备好模型 API Key。</p></div>
+      <a class="go" href="../#study-2">体验会员页示例 <span aria-hidden="true">→</span></a>
+    </footer>
+  </main>
+</body>
+</html>
