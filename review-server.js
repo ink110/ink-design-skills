@@ -17,6 +17,7 @@ const limit = 34 * 1024 * 1024;
 const assets = new Set([
   "index.html",
   "app.js",
+  "ink-motion.js",
   "cloud.js",
   "drawing.js",
   "workflow.js",

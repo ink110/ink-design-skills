@@ -149,7 +149,7 @@ nav,
   white-space: nowrap;
   font-family: Arial, "PingFang SC", sans-serif;
 }
-.brand > img {
+.brand > :first-child {
   width: 34px;
 }
 nav {
@@ -1235,7 +1235,7 @@ input[type="checkbox"] {
   .brand {
     font-size: 19px;
   }
-  .brand > img {
+  .brand > :first-child {
     width: 29px;
   }
   .nav nav {
@@ -1330,7 +1330,7 @@ input[type="checkbox"] {
     font-size: 17px;
     gap: 6px;
   }
-  .brand > img {
+  .brand > :first-child {
     width: 25px;
   }
   h1 {
@@ -1517,7 +1517,7 @@ input[type="checkbox"] {
     font-size: 15px;
     gap: 4px;
   }
-  .brand > img {
+  .brand > :first-child {
     width: 21px;
   }
   .nav .actions .primary {
@@ -2208,7 +2208,7 @@ a.primary:hover {
   gap: 10px;
   line-height: 1;
 }
-#head .brand > img {
+#head .brand > :first-child {
   width: 33px;
   height: 33px;
 }
@@ -3007,7 +3007,7 @@ kbd {
     gap: 8px;
     padding: 0 12px;
   }
-  #head .brand > img {
+  #head .brand > :first-child {
     width: 29px;
     height: 29px;
   }
@@ -4544,7 +4544,7 @@ a.primary:hover {
   height: auto;
   margin-top: 0.08em;
 }
-#head .brand > img {
+#head .brand > :first-child {
   width: 36px;
   height: 36px;
 }
@@ -4626,7 +4626,7 @@ a.primary:hover {
 .atCover #head .brand {
   font-size: 23px;
 }
-.atCover #head .brand > img {
+.atCover #head .brand > :first-child {
   width: 41px;
   height: 41px;
 }
@@ -4752,7 +4752,7 @@ a.primary:hover {
   min-width: 0;
   pointer-events: none;
 }
-.heroArt img {
+.heroFigure {
   width: 104%;
   height: auto;
   position: relative;
@@ -5249,7 +5249,7 @@ a.primary:hover {
   .coverHero h1 {
     font-size: 5.23vw;
   }
-  .heroArt img {
+  .heroFigure {
     width: 106%;
     left: -3%;
   }
@@ -5297,7 +5297,7 @@ a.primary:hover {
     font-size: 19px;
     gap: 6px;
   }
-  .atCover #head .brand > img {
+  .atCover #head .brand > :first-child {
     width: 33px;
     height: 33px;
   }
@@ -5422,7 +5422,7 @@ a.primary:hover {
   .coverHero {
     padding: 28px 0 45px;
   }
-  .heroArt img {
+  .heroFigure {
     width: 108%;
     left: -4%;
   }
@@ -5448,7 +5448,7 @@ a.primary:hover {
     padding: 0 13px;
     gap: 9px;
   }
-  #head .brand > img {
+  #head .brand > :first-child {
     width: 32px;
     height: 32px;
   }
@@ -5533,7 +5533,7 @@ a.primary:hover {
     width: min(100%, 390px);
     margin: 27px auto 0;
   }
-  .heroArt img {
+  .heroFigure {
     left: 0;
     width: 100%;
   }
@@ -6203,12 +6203,6 @@ a.primary:hover {
     animation: underlineInk 0.42s cubic-bezier(0.23, 0.8, 0.42, 1) 0.08s
       backwards;
   }
-  #head .brand > img {
-    transition: transform 0.22s cubic-bezier(0.2, 0.8, 0.3, 1);
-  }
-  #head .brand:hover > img {
-    transform: rotate(-13deg);
-  }
 }
 @keyframes underlineInk {
   from {
@@ -6232,8 +6226,18 @@ a.primary:hover {
   pointer-events: auto;
   isolation: isolate;
 }
-.heroArt img {
+.heroFigure {
   pointer-events: none;
+}
+.heroFigure img {
+  width: 100%;
+  height: auto;
+}
+.heroEyes {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
 }
 .inspectHero {
   position: absolute;

@@ -71,8 +71,10 @@ header {
   gap: 9px;
   line-height: 1.1;
 }
-.brand img:first-child {
+.brand > :first-child {
+  flex: none;
   width: 37px;
+  aspect-ratio: 1;
 }
 .brand img:last-child {
   display: block;
@@ -297,7 +299,7 @@ footer .go:hover {
     font-size: 19px;
     gap: 5px;
   }
-  .brand img:first-child {
+  .brand > :first-child {
     width: 30px;
   }
   .repo {

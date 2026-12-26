@@ -1048,7 +1048,7 @@ function showCover() {
     <p>${webEdition ? "上传设计稿，用自己的 API Key 直连千问、DeepSeek。<br>在原图上看评审建议，下载两版高保真改稿。" : live ? "AI 在原稿上标出问题，解释原因和改法。<br>对比两版高保真改稿，导出图片与评审报告。" : "打开示例，体验问题标注、改稿对照和原型导出。离线版支持手动评审，自动评审请使用本机应用。"}</p>
     <div class="heroActions">${btn("new", "", (hasDraft() ? "继续草稿" : "开始评审") + icon("arrow", 21), "goReview")}${btn("example", "", '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9.5" stroke="currentColor" stroke-width="1.7"/><path d="M10 8.7v6.6l5.4-3.3z" fill="currentColor" stroke="currentColor" stroke-linejoin="round"/></svg>体验示例', "tryExample")}</div>
    </div>
-   <div class="heroArt"><img fetchpriority="high" src="${inkIllustration}" width="1536" height="1024" alt="蓝色小助手用放大镜查看设计稿上的图表"><button type="button" class="inspectHero" aria-label="用放大镜检查设计稿" aria-expanded="false"><span class="shine"></span><span class="beam"></span><span class="glint">✦</span><span class="scanner"></span></button><div class="heroTip" hidden>${btn("example", "", "<b>1</b>销售额里包含退款吗？" + icon("arrow", 16))}</div></div>
+   <div class="heroArt"><div class="heroFigure"><img fetchpriority="high" src="${inkIllustration}" width="1536" height="1024" alt="蓝色小助手用放大镜查看设计稿上的图表"></div><button type="button" class="inspectHero" aria-label="用放大镜检查设计稿" aria-expanded="false"><span class="shine"></span><span class="beam"></span><span class="glint">✦</span><span class="scanner"></span></button><div class="heroTip" hidden>${btn("example", "", "<b>1</b>销售额里包含退款吗？" + icon("arrow", 16))}</div></div>
   </section>
   <section class="showcase" aria-label="评审案例">
    <div class="caseBar"><h2>评审案例</h2><div role="group" class="outputSwitch" aria-label="选择查看的成果">${variants}</div></div>
