@@ -1,0 +1,4 @@
+interface:
+  display_name: "Ink Design Skills"
+  short_description: "从软件界面、活动与品牌材料定位体验风险，给出改稿方案与验收任务"
+  default_prompt: "用 $ink-design-review 评审这张设计稿，区分可见问题与待验证风险，输出修改建议和验收用例。"

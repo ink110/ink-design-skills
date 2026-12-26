@@ -1,0 +1,20 @@
+.DS_Store
+.env
+.env.*
+node_modules/
+.venv/
+__pycache__/
+*.pyc
+*.log
+*.pem
+*.key
+*.app/
+*.ink.json
+*.zip
+!/ink-design-review.zip
+/Ink Design Skills.html
+/评审验证/
+/dist/
+/build/
+/test-results/
+/playwright-report/
