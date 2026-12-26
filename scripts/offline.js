@@ -12,6 +12,8 @@ const data = (file, mime) =>
 const mark = data("assets/mark.svg", "image/svg+xml"),
   skill = data("ink-design-review.zip", "application/zip");
 let src = read("index.html")
+  .replace("connect-src https:", "connect-src 'none'")
+  .replace(/\?v=\d+(?=">)/g, "")
   .replace("assets/mark.svg", mark)
   .replace(
     '<link rel="stylesheet" href="style.css">',

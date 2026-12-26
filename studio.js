@@ -706,24 +706,19 @@ function studio(project) {
       const image = project.demo
         ? await dataUrl(await imageBlob(project.id))
         : project.image || "";
-      const res = await fetch("/api/review", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "X-Ink-Session": live.content,
-        },
-        body: JSON.stringify({
-          title: project.title,
-          task: project.task,
-          groups: project.groups,
-          image,
-          design: project.report.findings,
-          provider: connection,
-        }),
-        signal: ctrl.signal,
-      });
-      const response = await res.json();
-      if (!res.ok) throw Error(response.error || "未能生成方案");
+      const response = {
+        report: await sendReview(
+          {
+            title: project.title,
+            task: project.task,
+            groups: project.groups,
+            image,
+            design: project.report.findings,
+            provider: connection,
+          },
+          ctrl.signal,
+        ),
+      };
       if (!session() || ctrl.signal.aborted) return;
       const next = Drafts.clean(response.report);
       history.push({ base, origin });

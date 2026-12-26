@@ -110,10 +110,14 @@ function fail(msg) {
     errorLine().textContent = msg;
   } else toast(msg);
 }
-const live = document.querySelector('meta[name="ink-session"]');
-const webEdition = !live && /^https?:$/.test(location.protocol);
-const macDownload =
-  "https://github.com/ink110/ink-design-skills/releases/latest/download/Ink-Design-Skills-macOS-arm64.zip";
+const desktopSession = document.querySelector('meta[name="ink-session"]');
+const webEdition =
+  !desktopSession &&
+  (location.protocol === "https:" ||
+    (location.protocol === "http:" &&
+      ["localhost", "127.0.0.1"].includes(location.hostname)));
+const live = !!desktopSession || webEdition;
+document.body.classList.toggle("webAI", webEdition);
 const tokens = new Map();
 let creating = false,
   workspaceDraft = null,
@@ -160,12 +164,18 @@ function prepareSelection(image) {
     modelEditor(provider);
   checkReady(image);
 }
-function credential(c) {
+function credential(c, focus = true) {
   userChoice = true;
   const pane = $(".modelEdit"),
     choice = presetFor(c);
   pane.hidden = false;
-  pane.innerHTML = `<div class="keyHeader"><strong>${E(choice.owner)}</strong><a href="${choice.console}" target="_blank" rel="noopener noreferrer">获取密钥 ${icon("external", 14)}</a></div>
+  pane.innerHTML =
+    webEdition && creating && !cloudReady(c)
+      ? `<div class="webSecret">
+ <div class="keyHeader"><label for="modelSecret">API Key <small>仅本页有效</small></label><a href="${choice.console}" target="_blank" rel="noopener noreferrer">获取密钥 ${icon("external", 14)}</a></div>
+ <div class="keyInput"><input id="modelSecret" type="password" autocomplete="off" spellcheck="false" maxlength="4096" placeholder="粘贴${E(choice.name)} API Key">${btn("saveKey", "check", "使用", "link")}</div>
+ </div>`
+      : `<div class="keyHeader"><strong>${E(choice.owner)}</strong><a href="${choice.console}" target="_blank" rel="noopener noreferrer">获取密钥 ${icon("external", 14)}</a></div>
  <label class="field"><span>${E(choice.name)} API Key</span><input type="password" id="modelSecret" placeholder="粘贴 API Key，仅本页使用" autocomplete="off" maxlength="4096"></label>
  <div class="editActions">${cloudReady(c) ? btn("forget", "", "清除密钥", "link") : ""}${btn("hideModel", "", "取消", "ghost")}${btn("saveKey", "check", "使用此密钥", "primary")}</div>`;
   const secret = $("#modelSecret");
@@ -196,7 +206,7 @@ function credential(c) {
       clearEditor();
       paintModelSelect();
     };
-  secret.focus();
+  if (focus) secret.focus();
 }
 function connectProfile(c) {
   return presetFor(c) ? { kind: c.kind, id: c.id, key: tokens.get(c.kind) } : c;
@@ -220,17 +230,25 @@ const destination = (c) =>
         ? "Codex（联网）"
         : new URL(c.base).host;
 const modelKey = (c) => JSON.stringify([c.kind, c.id, c.base]);
-const configured = () => [codexProfile, ...installed, ...custom, ...catalog];
+const configured = () =>
+  webEdition
+    ? [...catalog, ...custom]
+    : [codexProfile, ...installed, ...custom, ...catalog];
 const startNotice = () =>
-  "点击「AI 评审」后，稿件、任务与规则将交给 " +
-  E(destination(provider)) +
-  "。请先遮盖敏感信息。";
+  webEdition
+    ? "浏览器直连 " +
+      E(destination(provider)) +
+      "。密钥仅本页有效。请先脱敏，调用可能计费。"
+    : "点击「AI 评审」后，稿件、任务与规则将交给 " +
+      E(destination(provider)) +
+      "。请先遮盖敏感信息。";
 function checkProfile(row) {
   if (
     !["anthropic", "compatible"].includes(row.kind) ||
     !/^[-\w./:@+]{1,160}$/.test(row.id)
   )
     throw Error("请填写服务商提供的模型 ID。");
+  if (webEdition) WebAI.endpoint(row.base, row.kind);
   let url;
   try {
     url = new URL(row.base);
@@ -262,6 +280,7 @@ function checkProfile(row) {
   };
 }
 function rememberModel() {
+  if (!desktopSession) return;
   try {
     localStorage.setItem(
       "ink.models",
@@ -288,12 +307,13 @@ function checkReady(image, target = provider) {
     throw Error("所选本机模型不可用，请启动 Ollama 后刷新或手动切换。");
 }
 async function refreshModels() {
+  if (!desktopSession) return;
   try {
     const res = await fetch("/api/models", {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
-        "X-Ink-Session": live.content,
+        "X-Ink-Session": desktopSession.content,
       },
       body: "{}",
     });
@@ -320,8 +340,20 @@ async function refreshModels() {
   }
   if ((dlg.open || creating) && $("#modelArea")) paintModelSelect();
 }
+if (webEdition)
+  addEventListener("pagehide", () => {
+    tokens.clear();
+    for (const c of custom) c.key = "";
+    document
+      .querySelectorAll('input[type="password"]')
+      .forEach((el) => (el.value = ""));
+    if ($("#modelChoice")) {
+      clearEditor();
+      paintModelSelect();
+    }
+  });
 function initModels() {
-  if (!live) return;
+  if (!desktopSession) return;
   try {
     custom = JSON.parse(localStorage.getItem("ink.models") || "[]").map(
       checkProfile,
@@ -335,7 +367,7 @@ function initModels() {
 }
 let discovered = false;
 function discoverModels() {
-  if (!live || discovered) return;
+  if (!desktopSession || discovered) return;
   discovered = true;
   refreshModels();
 }
@@ -408,16 +440,21 @@ function paintModelSelect() {
         btn("removeModel", "", "移除", "link")
       : `<span>${E(localMessage || "正在查找本机模型…")}</span>${btn("refreshModels", "", "刷新本机", "link")}`;
   if ($("#dataUse"))
-    $("#dataUse").innerHTML = $(".compareForm")
-      ? "点击「开始复核」后发送至 " + E(destination(provider)) + "。"
-      : creating
-        ? icon(localOnly(provider) ? "shield" : "lock", 14) +
-          "<span>" +
-          (localOnly(provider)
-            ? "由 " + E(destination(provider)) + " 处理，提交前可更换模型"
-            : "提交后将发送至 " + E(destination(provider)) + "，请先脱敏") +
-          "</span>"
-        : startNotice();
+    $("#dataUse").innerHTML = webEdition
+      ? icon("lock", 14) +
+        "<span>浏览器直连 " +
+        E(destination(provider)) +
+        " · 请先脱敏，可能计费</span>"
+      : $(".compareForm")
+        ? "点击「开始复核」后发送至 " + E(destination(provider)) + "。"
+        : creating
+          ? icon(localOnly(provider) ? "shield" : "lock", 14) +
+            "<span>" +
+            (localOnly(provider)
+              ? "由 " + E(destination(provider)) + " 处理，提交前可更换模型"
+              : "提交后将发送至 " + E(destination(provider)) + "，请先脱敏") +
+            "</span>"
+          : startNotice();
 }
 function bindModels() {
   discoverModels();
@@ -426,8 +463,8 @@ function bindModels() {
     if (local) provider = local;
   }
   paintModelSelect();
-  if (!creating && presetFor(provider) && !cloudReady(provider))
-    credential(provider);
+  if ((webEdition || !creating) && presetFor(provider) && !cloudReady(provider))
+    credential(provider, !creating);
   if (!creating && provider.base && !localOnly(provider) && !provider.key)
     modelEditor(provider);
 }
@@ -438,8 +475,8 @@ function modelEditor(old) {
   pane.innerHTML = `<label class="field">接口类型<select id="protocol"><option value="compatible">OpenAI 兼容 · Chat Completions</option><option value="anthropic">Anthropic · Messages</option></select></label>
   <label class="field">API 地址<input id="modelBase" maxlength="360" autocomplete="off" placeholder="https://服务商域名/v1" value="${E(old?.base)}"></label>
   <label class="field">模型 ID<input id="modelId" maxlength="160" autocomplete="off" placeholder="填写服务商列出的模型名称" value="${E(old?.id)}"></label>
-  <label class="field">API 密钥<input id="modelSecret" type="password" autocomplete="off" maxlength="4096" placeholder="只在当前页有效，本机接口可留空"></label>
-  <p class="fine">地址与模型 ID 会保存在此浏览器。仅填写可信地址，发送图片请选支持视觉的模型。所有模型共用内置评审规则。</p>
+  <label class="field">API 密钥<input id="modelSecret" type="password" autocomplete="off" maxlength="4096" placeholder="${webEdition ? "仅在当前页面有效" : "只在当前页有效，本机接口可留空"}"></label>
+  <p class="fine">${webEdition ? "请使用可信的 HTTPS 接口，需允许本站跨域访问（CORS）。配置仅在本页有效。上传设计稿请选择视觉模型。" : "地址与模型 ID 会保存在此浏览器。仅填写可信地址，发送图片请选支持视觉的模型。所有模型共用内置评审规则。"}</p>
   <div class="editActions">${btn("hideModel", "", "取消", "ghost")}${btn("persistModel", "", "保存并选用", "outline")}</div>`;
   const kind = $("#protocol"),
     base = $("#modelBase"),
@@ -470,6 +507,13 @@ function modelEditor(old) {
       });
       next.key = secret.value.trim();
       if (!localOnly(next) && !next.key) throw Error("请填写 API 密钥。");
+      if (
+        webEdition &&
+        (!/^[\x21-\x7e]{1,4096}$/.test(next.key) ||
+          (next.key.length >= 8 &&
+            (next.id.includes(next.key) || next.base.includes(next.key))))
+      )
+        throw Error("请只在密钥栏填写有效的 API Key。");
       custom = custom
         .filter((c) => c !== old && modelKey(c) !== modelKey(next))
         .concat(next);
@@ -539,7 +583,7 @@ function statusPanel() {
 function blankReport() {
   if (live)
     return `<div class="empty"><span class="orbit still">${icon("spark", 24)}</span><h3>${p.fresh ? "可以开始评审了" : "没有足够证据确认问题"}</h3><p>${p.fresh ? startNotice() : E(p.report.summary)}</p>${liveButton(p)}${p.fresh ? btn("add", "plus", "手动添加", "outline") : btn("plan", "file", "查看验证计划", "outline")}</div>`;
-  return `<div class="empty">${icon("spark", 30)}<h3>${p.fresh ? "手动评审" : "暂无发现"}</h3><p>${p.fresh ? (webEdition ? "网页版支持手动评审和结果导入。下载 Mac 版后可直接调用模型。" : "这是离线版。自动评审请双击 Ink Design Skills.app，在新版工作台选择设计稿。") : E(p.report.summary)}</p>${btn("prompt", "copy", "获取评审指令", "primary")}${btn("import", "upload", "导入结果", "outline")}</div>`;
+  return `<div class="empty">${icon("spark", 30)}<h3>${p.fresh ? "手动评审" : "暂无发现"}</h3><p>${p.fresh ? "这是离线版。请在网页版或本机应用中使用 AI 评审。" : E(p.report.summary)}</p>${btn("prompt", "copy", "获取评审指令", "primary")}${btn("import", "upload", "导入结果", "outline")}</div>`;
 }
 function dataUrl(blob) {
   return new Promise((resolve, reject) => {
@@ -548,6 +592,31 @@ function dataUrl(blob) {
     reader.onload = () => resolve(reader.result);
     reader.readAsDataURL(blob);
   });
+}
+async function sendReview(input, signal) {
+  if (webEdition) return WebAI.review(input, signal);
+  if (!desktopSession) throw Error("离线文件无法调用模型。");
+  const response = await fetch("/api/review", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "X-Ink-Session": desktopSession.content,
+    },
+    body: JSON.stringify(input),
+    signal: signal,
+  });
+  const body = await response.json();
+  if (!response.ok) {
+    if (response.status === 403) {
+      const page = await (
+        await fetch("/", { cache: "no-store", signal: signal })
+      ).text();
+      const token = page.match(/name="ink-session" content="([a-f0-9]{64})"/);
+      if (token) desktopSession.content = token[1];
+    }
+    throw Error(body.error || "评审未完成。请稍后重试。");
+  }
+  return body.report;
 }
 async function startReview(revisionImage = "", dual = false) {
   if (!live || running) return;
@@ -603,34 +672,20 @@ async function startReview(revisionImage = "", dual = false) {
   }, 1000);
   const { title, task, groups, image } = target;
   try {
-    const response = await fetch("/api/review", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "X-Ink-Session": live.content,
-      },
-      body: JSON.stringify({
-        title,
-        task,
-        groups,
-        image: revisionImage || image,
-        provider: connection,
-        ...(revisionImage ? { prior: target.report.findings } : {}),
-        ...(revisionImage && dual ? { original: image } : {}),
-      }),
-      signal: ctrl.signal,
-    });
-    const body = await response.json();
-    if (!response.ok) {
-      if (response.status === 403) {
-        const page = await (
-          await fetch("/", { cache: "no-store", signal: ctrl.signal })
-        ).text();
-        const token = page.match(/name="ink-session" content="([a-f0-9]{64})"/);
-        if (token) live.content = token[1];
-      }
-      throw Error(body.error || "评审未完成。请稍后重试。");
-    }
+    const body = {
+      report: await sendReview(
+        {
+          title,
+          task,
+          groups,
+          image: revisionImage || image,
+          provider: connection,
+          ...(revisionImage ? { prior: target.report.findings } : {}),
+          ...(revisionImage && dual ? { original: image } : {}),
+        },
+        ctrl.signal,
+      ),
+    };
     if (revisionImage) {
       if (ctrl.signal.aborted) throw Error();
       const result = Ink.comparison(body.report, target.report.findings.length);
@@ -699,7 +754,9 @@ async function startReview(revisionImage = "", dual = false) {
     target.aiError = ctrl.signal.aborted
       ? "cancelled"
       : err instanceof TypeError
-        ? "本机服务未连接。请双击 Ink Design Skills.app 启动后，回到这里重试。"
+        ? webEdition
+          ? "未能处理模型响应，请检查接口和返回格式。"
+          : "本机服务未连接。请双击 Ink Design Skills.app 启动后，回到这里重试。"
         : err.message || "未收到完整报告，请重试。";
   } finally {
     clearInterval(tick);
@@ -986,10 +1043,10 @@ function showCover() {
   $("#main").innerHTML = `<div class="folioPage">
   <section class="coverHero" aria-label="产品介绍">
    <div class="pitch">
-    <div class="byline">${icon("spark", 19)}${live ? "AI 设计评审助手" : webEdition ? "AI 设计评审助手 · 网页体验版" : "设计评审助手 · 离线版"}</div>
-    <h1>从一张设计稿，<br>到两版<span>${live || webEdition ? "高保真稿" : "交互原型"}<svg width="301" height="22" viewBox="0 0 301 22" fill="none" preserveAspectRatio="none" aria-hidden="true"><path d="M4 16C63 3 198 -3 297 11C217 6 94 9 5 21C1 22 -2 18 4 16Z" fill="currentColor"/><path d="M142 16Q238 3 284 14Q205 10 142 16Z" fill="currentColor"/></svg></span>。</h1>
-    <p>${live ? "AI 在原稿上标出问题，解释原因和改法。<br>对比两版高保真改稿，导出图片与评审报告。" : webEdition ? "在线对照原稿与两版改稿，试用交互原型。<br>下载 Mac 版，用自己的模型评审、改图。" : "打开示例，体验问题标注、改稿对照和原型导出。离线版支持手动评审，自动评审请使用本机应用。"}</p>
-    ${webEdition ? `<div class="heroActions">${btn("example", "", "体验评审" + icon("arrow", 21), "goReview")}<a href="${macDownload}" class="tryExample">${icon("download", 19)}下载 Mac 版</a></div>` : `<div class="heroActions">${btn("new", "", (hasDraft() ? "继续草稿" : "开始评审") + icon("arrow", 21), "goReview")}${btn("example", "", '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9.5" stroke="currentColor" stroke-width="1.7"/><path d="M10 8.7v6.6l5.4-3.3z" fill="currentColor" stroke="currentColor" stroke-linejoin="round"/></svg>体验示例', "tryExample")}</div>`}
+    <div class="byline">${icon("spark", 19)}${live ? "AI 设计评审助手" : "设计评审助手 · 离线版"}</div>
+    <h1>从一张设计稿，<br>到两版<span>${live ? "高保真稿" : "交互原型"}<svg width="301" height="22" viewBox="0 0 301 22" fill="none" preserveAspectRatio="none" aria-hidden="true"><path d="M4 16C63 3 198 -3 297 11C217 6 94 9 5 21C1 22 -2 18 4 16Z" fill="currentColor"/><path d="M142 16Q238 3 284 14Q205 10 142 16Z" fill="currentColor"/></svg></span>。</h1>
+    <p>${webEdition ? "上传设计稿，用自己的 API Key 直连千问、DeepSeek。<br>在原图上看评审建议，下载两版高保真改稿。" : live ? "AI 在原稿上标出问题，解释原因和改法。<br>对比两版高保真改稿，导出图片与评审报告。" : "打开示例，体验问题标注、改稿对照和原型导出。离线版支持手动评审，自动评审请使用本机应用。"}</p>
+    <div class="heroActions">${btn("new", "", (hasDraft() ? "继续草稿" : "开始评审") + icon("arrow", 21), "goReview")}${btn("example", "", '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9.5" stroke="currentColor" stroke-width="1.7"/><path d="M10 8.7v6.6l5.4-3.3z" fill="currentColor" stroke="currentColor" stroke-linejoin="round"/></svg>体验示例', "tryExample")}</div>
    </div>
    <div class="heroArt"><img fetchpriority="high" src="${inkIllustration}" width="1536" height="1024" alt="蓝色小助手用放大镜查看设计稿上的图表"><button type="button" class="inspectHero" aria-label="用放大镜检查设计稿" aria-expanded="false"><span class="shine"></span><span class="beam"></span><span class="glint">✦</span><span class="scanner"></span></button><div class="heroTip" hidden>${btn("example", "", "<b>1</b>销售额里包含退款吗？" + icon("arrow", 16))}</div></div>
   </section>
@@ -1046,9 +1103,7 @@ function head() {
     (cover
       ? live
         ? "AI 设计评审"
-        : webEdition
-          ? "设计评审体验版"
-          : "离线设计评审"
+        : "离线设计评审"
       : library
         ? "评审规则库"
         : creating
@@ -1087,7 +1142,7 @@ function render() {
  <div class="actions">${live ? modelButton() + liveButton(p) : btn("prompt", "spark", "AI 评审指令", "outline") + (!p.demo ? btn("import", "upload", "导入结果", "outline") : "")}${live && running?.project === p ? "" : btn("export", "download", live && p.fresh ? "保存项目" : "导出报告", live ? "outline" : "black")}</div></div>
  <section class="desk"><div class="viewer panel"><div class="tools"></div><div class="stage" tabindex="0" role="region" aria-label="设计稿画布"><div class="artboard"></div></div><div class="foot"></div></div>
  <section class="report panel" aria-label="评审发现"></section></section>
- <div class="below"><span>${icon("lock", 14)} ${live ? "评审时发送至 " + E(destination(provider)) + (p.model ? " · 本报告由 " + E(p.model) + " 生成" : " · 可拖入或粘贴设计稿") : webEdition ? "网页体验版 · 手动评审" : "离线版 · 手动评审"}${p.demo ? " · 模拟数据" : " · 刷新前请导出项目"}</span><div>${webEdition ? `<a class="link" href="${macDownload}">下载 Mac 版 ↗</a>` : !live ? '<a class="link" href="http://127.0.0.1:4871/#new" target="_blank" rel="noopener noreferrer">打开本机 AI 版 ↗</a>' : ""}${btn("examples", "layers", "切换示例", "link")}${btn("help", "info", "如何评审自己的设计稿？", "link")}</div></div></div>`;
+ <div class="below"><span>${icon("lock", 14)} ${live ? "评审时发送至 " + E(destination(provider)) + (p.model ? " · 本报告由 " + E(p.model) + " 生成" : " · 可拖入或粘贴设计稿") : "离线版 · 手动评审"}${p.demo ? " · 模拟数据" : " · 刷新前请导出项目"}</span><div>${!live ? '<a class="link" href="http://127.0.0.1:4871/#new" target="_blank" rel="noopener noreferrer">打开本机 AI 版 ↗</a>' : ""}${btn("examples", "layers", "切换示例", "link")}${btn("help", "info", "如何评审自己的设计稿？", "link")}</div></div></div>`;
   tools();
   stageActions();
   draw();
@@ -1772,7 +1827,7 @@ function help() {
   if (live) {
     modal(
       "直接在工作台评审",
-      `<ol><li><h3>选一张设计稿</h3><p>点「新建评审」，拖入或粘贴图片。可以补充角色和业务限制，也可只用图片。选图不会提交。</p></li><li><h3>点「AI 评审」</h3><p>${startNotice()}可选通义千问、DeepSeek、本机 Ollama、已登录的 Codex 或其他服务。千问 VL 与 DeepSeek Flash 都能看图。首次使用云端预设请在本页填写对应平台的 API Key。联网可能使用相应账号额度。所有模型共用工作台内置规则。取消可停止等待，已发送的材料无法撤回。</p></li><li><h3>核对结论与图上位置</h3><p>结果会直接显示。点击数字核对证据。再次评审会将旧报告保留在项目列表中，点击项目标题可切换。改完后点「验证改稿」，逐条查看原问题在新稿中的变化。点击图片可放大。</p></li><li><h3>离开前保存</h3><p>工作台只在本页保留评审，关闭前可导出报告或保存含原图的项目。下次双击 Ink Design Skills.app 启动。</p></li></ol><div class="end">${btn("new", "plus", "新建评审", "primary")}</div>`,
+      `<ol><li><h3>选一张设计稿</h3><p>点「新建评审」，拖入或粘贴图片。可以补充角色和业务限制，也可只用图片。选图不会提交。</p></li><li><h3>点「AI 评审」</h3><p>${startNotice()}${webEdition ? "建议使用限额或临时密钥。仅在点击评审、复核或生成时，向所选模型服务发送材料。自定义接口需要支持跨域访问。" : "可选通义千问、DeepSeek、本机 Ollama、已登录的 Codex 或其他服务。"}千问 VL 与 DeepSeek Flash 都能看图。首次使用云端预设请在本页填写对应平台的 API Key。联网可能使用相应账号额度。所有模型共用工作台内置规则。取消可停止等待，已发送的材料无法撤回。</p></li><li><h3>核对结论与图上位置</h3><p>结果会直接显示。点击数字核对证据。再次评审会将旧报告保留在项目列表中，点击项目标题可切换。改完后点「验证改稿」，逐条查看原问题在新稿中的变化。点击图片可放大。</p></li><li><h3>离开前保存</h3><p>工作台只在本页保留评审，关闭前可导出报告或保存含原图的项目。${webEdition ? "下次可在「新建评审」打开已保存的项目。" : "下次双击 Ink Design Skills.app 启动。"}</p></li></ol><div class="end">${btn("new", "plus", "新建评审", "primary")}</div>`,
     );
     return;
   }
@@ -1847,6 +1902,14 @@ function brief(isEdit = false, seed = {}) {
       if (!title || !task) throw Error("请填写项目名称和实际任务");
       if (live && e.submitter?.value === "review") {
         prepareSelection(draftImage);
+      } else if (
+        webEdition &&
+        creating &&
+        !$("#protocol") &&
+        $("#modelSecret")?.value.trim()
+      ) {
+        $(".modelEdit [data-op=saveKey]").click();
+        if (!$(".modelEdit").hidden) return;
       }
       let info = { title, task, groups: fd.getAll("group") };
       dirty = true;
@@ -2378,6 +2441,10 @@ async function act(op, el) {
       if (!creating || !draftImage) break;
       if (running) {
         toast("请等待当前评审完成或取消评审。");
+        break;
+      }
+      if (webEdition && $("#protocol")) {
+        fail("请先保存自定义模型或点取消。");
         break;
       }
       $("#brief").requestSubmit();

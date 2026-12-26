@@ -7721,3 +7721,119 @@ dialog.designStudio {
   white-space: nowrap;
   text-decoration: none;
 }
+
+/* Keep the web key field next to the selected model, above the submit bar. */
+.webAI .setup .modelEdit:has(.webSecret) {
+  background: none;
+  margin-top: 11px;
+  padding: 0;
+}
+.webAI .setup #modelArea:has(.webSecret) .modelInfo {
+  display: none;
+}
+.webSecret .keyHeader {
+  margin: 0 0 7px;
+  font-size: 12px;
+}
+.webSecret .keyHeader label {
+  font-weight: 600;
+}
+.webSecret small {
+  font-size: 12px;
+  color: var(--muted);
+  font-weight: 400;
+  margin-left: 5px;
+}
+.keyInput {
+  position: relative;
+}
+.webAI .setup .keyInput input {
+  width: 100%;
+  height: 41px;
+  border: 1px solid #e4e6ed;
+  border-radius: 12px;
+  font: inherit;
+  font-size: 13px;
+  padding: 0 78px 0 12px;
+  background: #f9fafe;
+}
+.webAI .keyInput input:focus {
+  outline: 2px solid var(--blue);
+  outline-offset: 1px;
+}
+.webAI .keyInput .link {
+  position: absolute;
+  right: 9px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 12px;
+  gap: 3px;
+  min-height: 32px;
+}
+.webAI #dataUse span, .webAI .sheetTarget {
+  overflow-wrap: anywhere;
+}
+@media (max-width: 900px) {
+  .webAI .setup .keyInput input {
+    font-size: 16px;
+  }
+  .webAI .setup .keyInput input::placeholder {
+    font-size: 13px;
+  }
+}
+@media (min-width: 901px) and (min-height: 921px) and (max-height: 1024px) {
+  .webAI #brief .setupBody {
+    padding-block: 18px 10px;
+  }
+  .webAI #brief .setupTitle,
+  .webAI #brief .setupBody > .field,
+  .webAI #brief .setupBody > fieldset {
+    margin-bottom: clamp(13px, calc(10vh - 80px), 22px);
+  }
+  .webAI #brief .setupBody #modelArea {
+    padding-top: 15px;
+  }
+  .webAI #brief .setup textarea {
+    height: 80px;
+  }
+  .webAI #brief .formBottom {
+    padding-block: 12px;
+  }
+}
+@media (min-width: 901px) and (max-height: 889px) {
+  .webAI #brief .setup .checks:not(.expanded):not(:has(:checked)) {
+    display: none;
+  }
+  .webAI #brief .setupBody {
+    padding-bottom: 10px;
+  }
+}
+@media (min-width: 901px) and (max-height: 840px) {
+  .webAI #brief .setupBody > .field, .webAI #brief .setupBody > fieldset {
+    margin-bottom: 10px;
+  }
+  .webAI #brief .setupBody #modelArea {
+    padding-top: 10px;
+  }
+}
+@media (min-width: 901px) and (max-height: 720px) {
+  .webAI #brief .setup .brandPicks {
+    display: none;
+  }
+  .webAI #brief .setup .modelLine {
+    margin-bottom: 6px;
+  }
+}
+
+.webAI .sheetSettings .sheetChangeKey:not([hidden]) {
+  display: flex;
+  margin: -8px 0 14px;
+  font-size: 13px;
+}
+.webAI .sheetSettings .sheetChangeKey[hidden] {
+  display: none;
+}
+.webAI .sheetNotice .link {
+  font-size: inherit;
+  text-decoration: underline;
+}

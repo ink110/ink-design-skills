@@ -81,6 +81,8 @@ function sheetStudio(project) {
   let busy = null,
     attempt = "",
     error = "",
+    imageLink = "",
+    alternateKey = false,
     timer,
     ratio = 1,
     sourceSize = "",
@@ -120,6 +122,7 @@ function sheetStudio(project) {
       live
         ? `<details class="sheetSettings" ${!current() ? "open" : ""}><summary>${icon("gear", 17)}生成设置${icon("down", 16)}</summary>
     <label>绘制方式<select id="renderMethod"><optgroup label="视觉模型重绘">${drawOptions}</optgroup><optgroup label="直接编辑图片"><option value="qwen-image-2.0-pro">千问图像编辑 · 2.0 Pro</option><option value="qwen-image-2.0">千问图像编辑 · 2.0</option></optgroup></select></label>
+    ${webEdition ? button("key", "本次换用其他密钥", "link sheetChangeKey") : ""}
     <label class="sheetKey" hidden><span>百炼 API Key · 北京地域</span><input autocomplete="off" type="password" maxlength="4096" placeholder="仅在此窗口使用"></label>
     <label>B 版探索方向<select id="exploreB"><option value="auto">按原稿重新编排</option><option value="focus">放大主任务，弱化次要信息</option><option value="calm">增加留白，降低视觉密度</option><option value="dark">深色模式，重做明暗层级</option><option value="brand">强化品牌和内容表现</option></select></label>
     <label>改稿要求 <small>选填</small><textarea id="sheetNote" maxlength="240" placeholder="例如，保留品牌蓝和商品照片，突出到手价"></textarea></label>
@@ -148,11 +151,12 @@ function sheetStudio(project) {
   const editor = () => mode?.value.startsWith("qwen-image-");
   const selected = () => choices[Number(mode.value.replace("vision", "")) || 0];
   const needsKey = () =>
-    editor()
+    alternateKey ||
+    (editor()
       ? !tokens.get("qwen")
       : presetFor(selected())
         ? !tokens.get(selected().kind)
-        : selected().base && !localOnly(selected()) && !selected().key;
+        : selected().base && !localOnly(selected()) && !selected().key);
   const wall = el(".sheetWall"),
     scroll = el(".sheetScroll");
   const updateSize = () => {
@@ -286,6 +290,15 @@ function sheetStudio(project) {
         : drafts.stale
           ? "评审或任务已更新，旧稿仅供参考。"
           : "");
+    if (webEdition && error && imageLink) {
+      const link = document.createElement("a");
+      link.href = imageLink;
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
+      link.className = "link";
+      link.textContent = "打开本版原图并另存 ↗";
+      note.append(" ", link);
+    }
     const refocus = () => {
       if (keep && focus && !host.contains(document.activeElement)) {
         const replacement =
@@ -296,17 +309,19 @@ function sheetStudio(project) {
     };
     if (!live) {
       refocus();
-      el(".sheetTarget").textContent = webEdition
-        ? "用自己的设计稿生成两版方案，请下载 Mac 版并连接视觉模型。"
-        : "自动绘制需要本机 AI 版。";
-      el(".sheetRun").innerHTML = webEdition
-        ? `<a class="primary" href="${macDownload}">${icon("download", 16)}下载 Mac 版</a>`
-        : '<a class="primary" href="http://127.0.0.1:4871/#new" target="_blank" rel="noopener">打开本机 AI 版 ↗</a>';
+      el(".sheetTarget").textContent = "自动绘制需要联网工作台。";
+      el(".sheetRun").innerHTML =
+        '<a class="primary" href="https://ink110.github.io/ink-design-skills/#new" target="_blank" rel="noopener noreferrer">打开网页版 ↗</a>';
       return;
     }
     const cloud = editor(),
       model = selected();
     el(".sheetKey").hidden = !needsKey();
+    if (webEdition) {
+      const swap = el(".sheetChangeKey");
+      swap.hidden = !!busy || (!alternateKey && !!needsKey());
+      swap.textContent = alternateKey ? "改用本页已填密钥" : "本次换用其他密钥";
+    }
     el(".sheetKey span").textContent = cloud
       ? "百炼 API Key · 北京地域"
       : destination(model) + " · API Key";
@@ -333,7 +348,7 @@ function sheetStudio(project) {
   }
   async function generate(versions) {
     if (!live || busy) return;
-    error = "";
+    error = imageLink = "";
     let connection, model;
     const method = editor() ? mode.value : "draw",
       note = el("#sheetNote").value.trim();
@@ -352,7 +367,7 @@ function sheetStudio(project) {
         checkReady(true, { ...profile, key: connection.key });
         model = displayModel(profile);
       } else {
-        const key = tokens.get("qwen") || password.value.trim();
+        const key = needsKey() ? password.value.trim() : tokens.get("qwen");
         if (!key) {
           settings.open = true;
           password.focus();
@@ -387,34 +402,28 @@ function sheetStudio(project) {
             `正在绘制方案 ${version.toUpperCase()} <span aria-hidden="true">· ${String(Math.floor(sec / 60)).padStart(2, "0")}:${String(sec % 60).padStart(2, "0")}</span>`;
         }
         timer = setInterval(noteTime, 1000);
-        const res = await fetch("/api/review", {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            "X-Ink-Session": live.content,
-          },
-          signal: ctrl.signal,
-          body: JSON.stringify({
-            title: project.title,
-            task: project.task,
-            groups: project.groups,
-            image,
-            design: project.report.findings,
-            provider: connection,
-            artwork: {
-              ...dim,
-              mode: method,
-              note,
-              version,
-              ...(version === "b"
-                ? { exploration: el("#exploreB").value }
-                : {}),
+        const json = {
+          report: await sendReview(
+            {
+              title: project.title,
+              task: project.task,
+              groups: project.groups,
+              image,
+              design: project.report.findings,
+              provider: connection,
+              artwork: {
+                ...dim,
+                mode: method,
+                note,
+                version,
+                ...(version === "b"
+                  ? { exploration: el("#exploreB").value }
+                  : {}),
+              },
             },
-          }),
-        });
-        const json = await res.json();
-        if (!res.ok || !json.report)
-          throw Error(json.error || "生成未完成，请重试。");
+            ctrl.signal,
+          ),
+        };
         const result = await Frames.unpack(
           json.report,
           image,
@@ -450,6 +459,7 @@ function sheetStudio(project) {
         refresh();
       }
     } catch (e) {
+      imageLink = ctrl.signal.aborted ? "" : e.imageLink || "";
       error = ctrl.signal.aborted
         ? "已停止，完成的改稿仍可查看。"
         : "方案 " + attempt.toUpperCase() + " · " + e.message;
@@ -485,6 +495,13 @@ function sheetStudio(project) {
         error = err.message;
         refresh();
       }
+      return;
+    }
+    if (choice === "key" && !busy && webEdition) {
+      alternateKey = !alternateKey;
+      password.value = "";
+      refresh();
+      if (alternateKey) password.focus();
       return;
     }
     if (choice === "stop") {
@@ -547,8 +564,9 @@ function sheetStudio(project) {
   };
   if (mode)
     mode.onchange = () => {
+      alternateKey = false;
       password.value = "";
-      error = "";
+      error = imageLink = "";
       refresh();
     };
   dlg.addEventListener(
@@ -556,6 +574,7 @@ function sheetStudio(project) {
     () => {
       clearInterval(timer);
       busy?.abort();
+      el(".sheetNotice a")?.remove();
       if (password) password.value = "";
       observer.disconnect();
     },
