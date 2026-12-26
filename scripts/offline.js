@@ -14,7 +14,7 @@ const mark = data("assets/mark.svg", "image/svg+xml"),
 let src = read("index.html")
   .replace("connect-src https:", "connect-src 'none'")
   .replace(/\?v=\d+(?=">)/g, "")
-  .replace("assets/mark.svg", mark)
+  .replace("assets/favicon.svg", data("assets/favicon.svg", "image/svg+xml"))
   .replace(
     '<link rel="stylesheet" href="style.css">',
     () => "<style>" + read("style.css") + "</style>",
@@ -23,6 +23,10 @@ let hashes = [];
 src = src.replace(/<script src="([^.]+\.js)"><\/script>/g, (_, file) => {
   let code = read(file)
     .replaceAll("assets/mark.svg", mark)
+    .replaceAll(
+      "assets/wordmark.svg",
+      data("assets/wordmark.svg", "image/svg+xml"),
+    )
     .replace(/assets\/ink-(?:review|objects|book|upload)\.webp/g, (file) =>
       data(file, "image/webp"),
     )

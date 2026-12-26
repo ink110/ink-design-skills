@@ -25,6 +25,8 @@ const assets = new Set([
   "style.css",
   "art.js",
   "assets/mark.svg",
+  "assets/wordmark.svg",
+  "assets/favicon.svg",
   "assets/ink-review.webp",
   "assets/ink-objects.webp",
   "assets/ink-book.webp",

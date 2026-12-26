@@ -149,7 +149,7 @@ nav,
   white-space: nowrap;
   font-family: Arial, "PingFang SC", sans-serif;
 }
-.brand img {
+.brand > img {
   width: 34px;
 }
 nav {
@@ -1235,7 +1235,7 @@ input[type="checkbox"] {
   .brand {
     font-size: 19px;
   }
-  .brand img {
+  .brand > img {
     width: 29px;
   }
   .nav nav {
@@ -1330,7 +1330,7 @@ input[type="checkbox"] {
     font-size: 17px;
     gap: 6px;
   }
-  .brand img {
+  .brand > img {
     width: 25px;
   }
   h1 {
@@ -1517,7 +1517,7 @@ input[type="checkbox"] {
     font-size: 15px;
     gap: 4px;
   }
-  .brand img {
+  .brand > img {
     width: 21px;
   }
   .nav .actions .primary {
@@ -2208,7 +2208,7 @@ a.primary:hover {
   gap: 10px;
   line-height: 1;
 }
-#head .brand img {
+#head .brand > img {
   width: 33px;
   height: 33px;
 }
@@ -3007,7 +3007,7 @@ kbd {
     gap: 8px;
     padding: 0 12px;
   }
-  #head .brand img {
+  #head .brand > img {
     width: 29px;
     height: 29px;
   }
@@ -4538,7 +4538,13 @@ a.primary:hover {
   gap: 9px;
   color: #101116;
 }
-#head .brand img {
+#head .brand span img {
+  display: block;
+  width: 7.3em;
+  height: auto;
+  margin-top: 0.08em;
+}
+#head .brand > img {
   width: 36px;
   height: 36px;
 }
@@ -4620,7 +4626,7 @@ a.primary:hover {
 .atCover #head .brand {
   font-size: 23px;
 }
-.atCover #head .brand img {
+.atCover #head .brand > img {
   width: 41px;
   height: 41px;
 }
@@ -5291,7 +5297,7 @@ a.primary:hover {
     font-size: 19px;
     gap: 6px;
   }
-  .atCover #head .brand img {
+  .atCover #head .brand > img {
     width: 33px;
     height: 33px;
   }
@@ -5442,7 +5448,7 @@ a.primary:hover {
     padding: 0 13px;
     gap: 9px;
   }
-  #head .brand img {
+  #head .brand > img {
     width: 32px;
     height: 32px;
   }
@@ -6197,10 +6203,10 @@ a.primary:hover {
     animation: underlineInk 0.42s cubic-bezier(0.23, 0.8, 0.42, 1) 0.08s
       backwards;
   }
-  #head .brand img {
+  #head .brand > img {
     transition: transform 0.22s cubic-bezier(0.2, 0.8, 0.3, 1);
   }
-  #head .brand:hover img {
+  #head .brand:hover > img {
     transform: rotate(-13deg);
   }
 }

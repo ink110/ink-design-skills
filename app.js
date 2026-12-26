@@ -1111,7 +1111,7 @@ function head() {
           : "评审工作台") + " · Ink Design Skills";
   $("#head").inert = false;
   $("#head").innerHTML =
-    `<div class="wrap nav"><a class="brand" href="#home" aria-label="Ink Design Skills 首页"><img src="assets/mark.svg" alt=""><span>Ink Design Skills</span></a>
+    `<div class="wrap nav"><a class="brand" href="#home" aria-label="Ink Design Skills 首页"><img src="assets/mark.svg" alt=""><span><img src="assets/wordmark.svg" alt="Ink Design Skills"></span></a>
  <nav aria-label="主导航"><a class="homeLink" href="#home" ${cover ? 'aria-current="page"' : ""}>首页</a>
  <a href="#desk" ${!cover && !library ? 'aria-current="page"' : ""} ${creating || (live && (!visitedDesk || returnDraft)) ? 'data-op="new"' : ""}>评审工作台</a>
  <a href="#rules" ${library ? 'aria-current="page"' : ""}>规则库</a>
