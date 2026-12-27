@@ -69,6 +69,7 @@ function sheetStudio(project) {
     )
     .join("");
   const sample = project.demo && !project.sheets;
+  const membership = webEdition && sample && project.id === "case2";
   const source = project.demo ? Frames.url(art(project.id)) : project.image;
   const drafts = project.sheets
     ? { ...project.sheets }
@@ -76,7 +77,7 @@ function sheetStudio(project) {
       ? exhibitPrints(project.id)
       : {};
   let sel = drafts.b ? "b" : "a",
-    view = drafts[sel] ? "solo" : "origin",
+    view = membership ? "pair" : drafts[sel] ? "solo" : "origin",
     zoom = 100;
   let busy = null,
     attempt = "",
@@ -113,6 +114,12 @@ function sheetStudio(project) {
   <aside class="sheetSide">
    <div class="sheetConfig">
     <div class="sheetLabel"><h3>改稿方向</h3><span></span></div>
+    ${membership ? `<div class="membershipGuide">
+      <strong>免费试用 7 天，第 8 天扣多少？</strong>
+      <p>原稿没写。这里假设 6 月 1 日开通，当天 0 元，6 月 8 日起每月扣 28 元。</p>
+      <p>A 把费用写在按钮旁，B 用时间线区分今天和首扣日。哪一版让你更快找到答案？</p>
+      ${button("annotations", "看原稿上的 3 处标注" + icon("arrow", 14), "link")}
+    </div>` : ""}
     <div class="directions"></div>
     <div class="sheetInfo"></div>
     <details class="sheetChecks" ${attached.length ? "" : "hidden"}><summary>${icon("check", 17)}核对评审建议 <span>${attached.length} 项</span>${icon("down", 16)}</summary>
@@ -234,12 +241,16 @@ function sheetStudio(project) {
       (scroll.scrollWidth - scroll.clientWidth) / 2,
       (scroll.scrollHeight - scroll.clientHeight) / 2,
     );
+    if (membership)
+      el(".sheetInfo").hidden = !el(".membershipGuide").hidden && view === "pair";
     if (focus)
       el('[data-sheet="' + focus + '"]')?.focus({ preventScroll: true });
   }
   function refresh() {
     const focus = document.activeElement?.dataset.sheet;
     const keep = host.contains(document.activeElement);
+    const showGuide = membership && drafts.a?.svg && drafts.b?.svg && !busy;
+    if (membership) el(".membershipGuide").hidden = !showGuide;
     paint();
     host.dataset.painting = busy ? attempt : "";
     const d = current();
@@ -327,7 +338,7 @@ function sheetStudio(project) {
       : destination(model) + " · API Key";
     el(".sheetTarget").textContent = busy
       ? "复杂画面可能需要几分钟。停止等待会保留已完成的稿件。"
-      : `原稿与${attached.length ? "建议" : "要求"}发至${cloud ? "阿里云百炼 · 北京（" + mode.options[mode.selectedIndex].text + "）" : destination(model) + " · " + model.id}。${cloud || !localOnly(model) ? "每版一次请求，可能计费。" : ""}`;
+      : `${showGuide ? "看示例无需密钥。重绘会将" : ""}原稿与${attached.length ? "建议" : "要求"}发至${cloud ? "阿里云百炼 · 北京（" + mode.options[mode.selectedIndex].text + "）" : destination(model) + " · " + model.id}。${cloud || !localOnly(model) ? "每版一次请求，可能计费。" : ""}`;
     for (const ctrl of settings.querySelectorAll("textarea,select,input"))
       ctrl.disabled = !!busy;
     if (attached.length)
@@ -472,6 +483,11 @@ function sheetStudio(project) {
   const action = async (e) => {
     const choice = e.target.closest("[data-sheet]")?.dataset.sheet;
     if (!choice || !ready()) return;
+    if (choice === "annotations" && !busy) {
+      dlg.close();
+      $(".report .finding.active .toggle")?.focus({ preventScroll: true });
+      return;
+    }
     if (choice === "prototype" && !busy) {
       if (password) password.value = "";
       observer.disconnect();

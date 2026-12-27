@@ -101,7 +101,20 @@ with tempfile.TemporaryDirectory() as profile, sync_playwright() as pw:
     t.on("pageerror", lambda exc: errors.append(str(exc)))
     t.goto(url + "?v=24")
     assert t.evaluate("webEdition && live && !desktopSession")
-    assert "开始评审" in t.inner_text(".heroActions")
+    assert "评我的设计稿" in t.inner_text(".heroActions")
+    assert "可能计费" in t.inner_text(".coverTerms")
+    t.locator(".studyAction").click()
+    assert "28 元" in t.inner_text(".membershipGuide")
+    assert t.locator(".sheetTools [data-sheet=pair]").get_attribute("aria-pressed") == "true"
+    assert t.locator(".sheetPaper img").count() == 2
+    sheet("origin")
+    assert t.locator(".sheetPaper img").count() == 1
+    sheet("pair")
+    sheet("annotations")
+    t.wait_for_selector(".report .finding.active")
+    assert t.locator(".pin").count() == 3
+    assert not calls and not errors, errors
+    t.locator(".brand").click()
     t.locator(".goReview").first.click()
     assert not t.evaluate("configured().some(c=>['ollama','codex'].includes(c.kind))")
     for w, h in [(320, 720), (390, 844), (1024, 680), (1366, 768), (1280, 800), (1440, 900), (1440, 921), (1440, 960), (1440, 992), (1440, 1080)]:

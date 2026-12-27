@@ -7847,3 +7847,44 @@ dialog.designStudio {
   font-size: inherit;
   text-decoration: underline;
 }
+
+/* Public visitors can compare the built-in example without sending a design. */
+.coverHero .caseLead strong {
+  color: var(--dark, #171a24);
+  font-weight: 620;
+}
+.heroActions .studyAction {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  white-space: nowrap;
+  background: var(--blue);
+  color: #fff;
+  text-decoration: none;
+  box-shadow: 0 5px 10px #2449ff20;
+}
+.heroActions .studyAction:hover { background: #1438de }
+.webAI .heroActions .goReview {
+  color: #202126;
+  border: 1px solid #dcdde4;
+  background: #fff;
+  box-shadow: none;
+}
+.webAI .heroActions .goReview:hover { color: var(--blue); border-color: var(--blue) }
+.coverTerms {
+  margin-top: 18px;
+  font-size: 13px;
+  line-height: 1.65;
+  color: #606471;
+}
+.membershipGuide { margin: 0 0 17px }
+.membershipGuide strong { font-size: 17px }
+.membershipGuide p { font-size: 14px; line-height: 1.65; margin: 8px 0; color: #464958 }
+.membershipGuide .link { font-size: 14px; font-weight: 590 }
+@media (max-width: 435px) {
+  .webAI .heroActions :is(a.studyAction, button.goReview) {
+    padding-inline: 13px;
+    font-size: 14px;
+  }
+  .coverTerms { font-size: 12px; text-wrap: balance }
+}

@@ -1,50 +1,37 @@
 [![Ink Design Skills · 一张设计稿，两种改法。点击观看 1 分钟操作演示](assets/tour-poster.webp)](https://ink110.github.io/ink-design-skills/demo/)
 
 <p align="center">
-  <strong><a href="https://ink110.github.io/ink-design-skills/#new">在线评审 ↗</a></strong>　·　
-  <a href="https://ink110.github.io/ink-design-skills/demo/">1 分钟演示</a>　·　
-  <a href="#快速开始">快速开始</a>　·　
-  <a href="GUIDE.md">使用指南</a>
+  <strong><a href="https://ink110.github.io/ink-design-skills/#study-2">对比会员页两版改稿 · 无需密钥 ↗</a></strong>　·　
+  <a href="https://ink110.github.io/ink-design-skills/demo/">看 1 分钟演示</a>　·　
+  <a href="#快速开始">评我的设计稿</a>
 </p>
 
 # Ink Design Skills
 
-**上传一张设计稿截图，直接在原图上标出体验问题，并生成两版高保真改稿对比。**
+交稿前，给 AI 一张界面截图。它会在原图上标出用户可能卡在哪里，解释原因，再给你两版改稿，方便和团队一起选。
 
-解决设计评审靠嘴说、改稿来回返工的痛点——提审前快速自查盲区，用可视化对照直接拍板方案。网页版打开即用，无需安装。
+## 免费试用 7 天，第 8 天扣多少？
 
-`网页版免安装` · `Mac 应用 / 离线版` · `142 条评审规则` · `千问 / DeepSeek / 自定义视觉模型`
+假设今天是 6 月 1 日。你想试用会员，按钮写着「免费试用 7 天」，上面还有一句「可随时取消」。**到期会自动扣款吗？要扣多少钱？在哪里取消？** 原稿里都找不到答案。
+
+[![会员试用页局部对比。原稿只写免费试用，A 版在按钮上方补齐价格，B 版把今天实付和首次扣款分成两行。点击打开两版完整改稿。](assets/membership-comparison.webp)](https://ink110.github.io/ink-design-skills/#study-2)
+
+- **A 版保留布局。** 如果会员卡和权益区已经定稿，就把价格和取消路径补在按钮旁。用户决定是否试用时，无需翻到服务条款找费用。
+- **B 版按时间列出费用。** 如果用户容易把「今天免费」理解成「到期自动停止」，就把今天实付和首次扣款分成两行，方便逐项核对。
+
+[**打开完整改稿，查看原图上的 3 处标注 →**](https://ink110.github.io/ink-design-skills/#study-2) 请没见过原稿的同事看其中一版，然后收起画面。他能说出「今天 0 元，6 月 8 日首扣 28 元，之后每月 28 元，在『我的 → 管理订阅』取消」吗？
+
+这是模拟会员页。**查看、对比、下载内置示例都无需密钥。** 还可以试试[经营看板里的销售额扣除退款了吗？](https://ink110.github.io/ink-design-skills/#study-0) 或[批量发货时，全选指本页还是全部订单？](https://ink110.github.io/ink-design-skills/#study-1)
 
 ## 快速开始
 
-1. **上传截图**：打开[网页版](https://ink110.github.io/ink-design-skills/#new)，拖入已脱敏截图，写下你最关心的问题。
-2. **开始评审**：选千问、DeepSeek 或[自定义视觉模型](GUIDE.md#模型设置)，填入 API Key，点「开始 AI 评审」。
-3. **对比改稿**：核对原图标注，点「优化方案」生成 A/B 两版改稿；支持下载 PNG、导出报告并复核原问题。
+**评自己的稿件需要自备模型 API Key。** 提交前请先脱敏。浏览器会把截图和要求发给你选择的模型服务，评审、重绘和复核都可能计费。密钥只在当前页面使用，刷新前请先保存项目。
 
-> 浏览器直连所选模型服务，调用可能计费；密钥仅在当前页使用，刷新前请先保存项目。
+1. 打开[评我的设计稿](https://ink110.github.io/ink-design-skills/#new)，拖入截图，写下你想确认的问题，比如「用户点确认前，能看出这次会发出多少笔订单吗？」
+2. 选择支持看图的千问、DeepSeek 或[自定义模型](GUIDE.md#模型设置)，填入密钥，点「开始 AI 评审」。逐条核对原图标注，确认哪些问题值得改。
+3. 点「优化方案」生成两版高保真改稿，核对金额、日期和业务规则。可下载 PNG、导出报告，或用改好的截图复核原问题。
 
-## 改稿示例：免费试用 7 天，第 8 天扣多少？
-
-用户点下按钮前，原稿没说清首扣日期与后续月费。红框标出缺漏区域，同时给出两种改法供拍板：
-
-![会员页示例。红框标出原稿缺少价格的区域。A 版在按钮上方补充费用，B 版把费用提到顶部。](assets/tour-comparison.webp)
-
-| 方案 | 改动策略 | 适用场景 |
-| --- | --- | --- |
-| **A 版 · 精修原版** | 保留会员卡和权益列表，在按钮旁补齐首扣日期与月费 | 结构已定稿，只补关键信息 |
-| **B 版 · 重排层级** | 把今天实付、首次扣款与月费提到顶部 | 强化价格透明与转化决策 |
-
-*(以上为模拟会员页示例；用于真实项目时，请核对金额、日期与业务规则。)*
-
-## 没有 API Key？先试内置示例
-
-无需配置密钥，打开任一示例即可体验标注对照与下载，或直接查阅 [142 条评审规则](https://ink110.github.io/ink-design-skills/#rules)。
-
-| 试用场景 | 核心检验点 |
-| --- | --- |
-| [会员续费](https://ink110.github.io/ink-design-skills/#study-2) | 首扣日期和取消入口放在哪里？ |
-| [经营看板](https://ink110.github.io/ink-design-skills/#study-0) | 销售额里扣除了退款吗？ |
-| [批量发货](https://ink110.github.io/ink-design-skills/#study-1) | 全选的是当前页，还是全部订单？ |
+[查看 142 条评审规则](https://ink110.github.io/ink-design-skills/#rules) · [使用指南](GUIDE.md) · [隐私与保存](GUIDE.md#隐私与保存)
 
 <details>
 <summary><strong>更多使用方式与开发资料</strong></summary>

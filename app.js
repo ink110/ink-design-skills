@@ -442,7 +442,7 @@ function paintModelSelect() {
   if ($("#dataUse"))
     $("#dataUse").innerHTML = webEdition
       ? icon("lock", 14) +
-        "<span>浏览器直连 " +
+        "<span>提交后发送至 " +
         E(destination(provider)) +
         " · 请先脱敏，可能计费</span>"
       : $(".compareForm")
@@ -938,7 +938,7 @@ function compose(q) {
  ${btn("settings", "down", "评审设置", "mobileSettings")}<div class="imageCommands">${btn("enlarge", "expand", "放大", "outline")}${btn("change", "replace", "替换", "outline")}${mini("discard", "trash", "移除图片")}</div></div>
  <label id="drop" class="drop"><input type="file" id="image" class="visuallyHidden" accept="image/png,image/jpeg,image/webp"><div id="dropLabel"></div></label>
  <div class="fromImage">${btn("redraw", "wand", "直接改稿", "black", "使用当前设计稿创建高保真方案")}<span>无需先生成报告</span></div>
- <section class="gallery"><div class="galleryTitle"><h2>从示例开始</h2>${btn("trials", "", "查看 AI 试评" + icon("right", 14), "link")}</div>
+ <section class="gallery"><div class="galleryTitle"><h2>从示例开始${webEdition ? " · 无需密钥" : ""}</h2>${btn("trials", "", "查看 AI 试评" + icon("right", 14), "link")}</div>
  <div class="previews">${[scenarios[0], scenarios[2], scenarios[1]].map((s, i) => `<button type="button" data-op="pick-${s.id}" class="sampleCard art${i}">${objectMark(i)}<span><strong>${s.title}</strong><small>${["数据看板", "移动端", "业务流程"][i]} · ${s.report.findings.length} 条发现</small></span>${icon("external", 15)}</button>`).join("")}</div></section></section>
  <aside class="setup"><div class="setupBody"><div class="setupTitle"><h1>新建评审<span class="miniSpark">${icon("spark", 23)}</span></h1>${btn("resetForm", "restore", "重置", "ghost")}</div>
  <label class="field">项目名称<input name="title" autocomplete="off" value="${E(q.title)}" maxlength="80" placeholder="选择设计稿后自动命名"></label>
@@ -1006,7 +1006,7 @@ function exhibitsHTML() {
       "突出净销售额与渠道贡献",
     ],
     [
-      "试用结束后会扣多少钱？",
+      "免费试用 7 天，第 8 天扣多少？",
       "在开通前说清续费条件",
       "选择套餐，核对扣款日期",
       "用时间线说明扣款日",
@@ -1045,8 +1045,15 @@ function showCover() {
    <div class="pitch">
     <div class="byline">${icon("spark", 19)}${live ? "AI 设计评审助手" : "设计评审助手 · 离线版"}</div>
     <h1>从一张设计稿，<br>到两版<span>${live ? "高保真稿" : "交互原型"}<svg width="301" height="22" viewBox="0 0 301 22" fill="none" preserveAspectRatio="none" aria-hidden="true"><path d="M4 16C63 3 198 -3 297 11C217 6 94 9 5 21C1 22 -2 18 4 16Z" fill="currentColor"/><path d="M142 16Q238 3 284 14Q205 10 142 16Z" fill="currentColor"/></svg></span>。</h1>
-    <p>${webEdition ? "上传设计稿，用自己的 API Key 直连千问、DeepSeek。<br>在原图上看评审建议，下载两版高保真改稿。" : live ? "AI 在原稿上标出问题，解释原因和改法。<br>对比两版高保真改稿，导出图片与评审报告。" : "打开示例，体验问题标注、改稿对照和原型导出。离线版支持手动评审，自动评审请使用本机应用。"}</p>
-    <div class="heroActions">${btn("new", "", (hasDraft() ? "继续草稿" : "开始评审") + icon("arrow", 21), "goReview")}${btn("example", "", '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9.5" stroke="currentColor" stroke-width="1.7"/><path d="M10 8.7v6.6l5.4-3.3z" fill="currentColor" stroke="currentColor" stroke-linejoin="round"/></svg>体验示例', "tryExample")}</div>
+    ${webEdition ? `
+    <p class="caseLead"><strong>会员免费试用 7 天，第 8 天扣多少？</strong><br>看看原稿漏了什么，再对比两种写清费用的改法。</p>
+    <div class="heroActions">
+      <a class="studyAction" href="#study-2">看两版改稿${icon("arrow", 19)}</a>
+      ${btn("new", "", hasDraft() ? "继续草稿" : "评我的设计稿", "goReview")}
+    </div>
+    <div class="coverTerms">看示例无需密钥。评自己的稿请先脱敏并自备 API Key。<br>提交的材料会发给所选模型，调用可能计费。</div>` : `
+    <p>${live ? "AI 在原稿上标出问题，解释原因和改法。<br>对比两版高保真改稿，导出图片与评审报告。" : "打开示例，体验问题标注、改稿对照和原型导出。离线版支持手动评审，自动评审请使用本机应用。"}</p>
+    <div class="heroActions">${btn("new", "", (hasDraft() ? "继续草稿" : "开始评审") + icon("arrow", 21), "goReview")}${btn("example", "", '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9.5" stroke="currentColor" stroke-width="1.7"/><path d="M10 8.7v6.6l5.4-3.3z" fill="currentColor" stroke="currentColor" stroke-linejoin="round"/></svg>体验示例', "tryExample")}</div>`}
    </div>
    <div class="heroArt"><div class="heroFigure"><img fetchpriority="high" src="${inkIllustration}" width="1536" height="1024" alt="蓝色小助手用放大镜查看设计稿上的图表"></div><button type="button" class="inspectHero" aria-label="用放大镜检查设计稿" aria-expanded="false"><span class="shine"></span><span class="beam"></span><span class="glint">✦</span><span class="scanner"></span></button><div class="heroTip" hidden>${btn("example", "", "<b>1</b>销售额里包含退款吗？" + icon("arrow", 16))}</div></div>
   </section>
